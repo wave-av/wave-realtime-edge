@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format is based on
 
 ### Fixed
 
+- The per-participant MoQ encoder (`containers/moq-encode`) speaks the live relay's MoQ draft 20. Its client still
+  spoke draft 18, so the relay misread every audio and video object it sent.
 - `pr-agent` lane: fork-triggered `/` commands are now refused, and the AI
   call's budget fits inside its step. Three defects, one of them only visible
   once the first was fixed.

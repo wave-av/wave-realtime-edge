@@ -1,32 +1,7 @@
 // moq-strand.ts
 import { Buffer } from "node:buffer";
 
-// moq-wire.ts
-var MOQ_MSG = {
-  SETUP: 12032,
-  GOAWAY: 16,
-  SUBSCRIBE: 3,
-  SUBSCRIBE_OK: 4,
-  REQUEST_ERROR: 5,
-  PUBLISH_NAMESPACE: 6,
-  REQUEST_OK: 7,
-  REQUEST_UPDATE: 2,
-  PUBLISH: 29,
-  PUBLISH_DONE: 11,
-  FETCH: 22,
-  FETCH_OK: 24,
-  TRACK_STATUS: 13,
-  SUBSCRIBE_NAMESPACE: 80,
-  NAMESPACE: 8,
-  NAMESPACE_DONE: 14
-};
-var MOQ_OBJECT_STATUS = {
-  NORMAL: 0,
-  END_OF_GROUP: 3,
-  END_OF_TRACK: 4
-};
-var MOQ_ROLE = { PUBLISHER: 0, SUBSCRIBER: 1, PUBSUB: 2 };
-
+// moq-wire-primitives.ts
 class Writer {
   buf = [];
   bytes() {
@@ -154,10 +129,138 @@ class Reader {
     return out;
   }
 }
-function frameControl(type, payload) {
-  if (payload.length > 65535)
-    throw new RangeError("control payload exceeds 16-bit length");
-  return new Writer().varint(type).u16(payload.length).raw(payload).bytes();
+// moq-wire-object.ts
+var DATAGRAM_FLAG = {
+  PROPERTIES: 1,
+  END_OF_GROUP: 2,
+  ZERO_OBJECT_ID: 4,
+  DEFAULT_PRIORITY: 8,
+  STATUS: 32
+};
+var DATAGRAM_FLAG_MASK = DATAGRAM_FLAG.PROPERTIES | DATAGRAM_FLAG.END_OF_GROUP | DATAGRAM_FLAG.ZERO_OBJECT_ID | DATAGRAM_FLAG.DEFAULT_PRIORITY | DATAGRAM_FLAG.STATUS;
+function assertValidDatagramTypeByte(typeByte) {
+  if (typeByte < 0 || typeByte >= 128) {
+    throw new MoqProtocolViolationError(`OBJECT_DATAGRAM Type Flags requires a single-byte value (0-127): 0x${typeByte.toString(16)}`);
+  }
+  if (typeByte & 16) {
+    throw new MoqProtocolViolationError("OBJECT_DATAGRAM Type Flags bit 4 (0x10) is reserved and MUST be zero");
+  }
+  if (typeByte & ~DATAGRAM_FLAG_MASK) {
+    throw new MoqProtocolViolationError(`OBJECT_DATAGRAM Type Flags has a set bit with no specified meaning: 0x${typeByte.toString(16)}`);
+  }
+  if ((typeByte & DATAGRAM_FLAG.STATUS) !== 0 && (typeByte & DATAGRAM_FLAG.END_OF_GROUP) !== 0) {
+    throw new MoqProtocolViolationError("OBJECT_DATAGRAM Type Flags cannot set both STATUS (0x20) and END_OF_GROUP (0x02)");
+  }
+}
+function datagramTypeByte(o) {
+  let t = DATAGRAM_FLAG.DEFAULT_PRIORITY;
+  if (o.properties !== undefined && o.properties.length > 0)
+    t |= DATAGRAM_FLAG.PROPERTIES;
+  return t;
+}
+function encodeObject(o) {
+  const w = new Writer().varint(datagramTypeByte(o)).varint(o.trackAlias).varint(o.groupId).varint(o.objectId).varint(o.status).bytesLP(o.status === MOQ_OBJECT_STATUS.NORMAL ? o.payload : new Uint8Array(0));
+  if (o.properties !== undefined && o.properties.length > 0)
+    w.bytesLP(o.properties);
+  return w.bytes();
+}
+function decodeObject(bytes) {
+  const r = new Reader(bytes);
+  const typeByte = r.varintNum();
+  assertValidDatagramTypeByte(typeByte);
+  const trackAlias = r.varint();
+  const groupId = r.varint();
+  const objectId = r.varint();
+  const status = r.varintNum();
+  const payload = r.bytesLP();
+  const properties = r.remaining > 0 ? r.bytesLP() : undefined;
+  return { trackAlias, groupId, objectId, status, payload, ...properties ? { properties } : {} };
+}
+// moq-wire-fetch.ts
+var MOQ_PARAM = {
+  LOCATION_FILTER: 33,
+  FILL_PARAMETERS: 35
+};
+function encodeLocationFilter(f) {
+  if (f.startObject !== undefined && f.startGroup === undefined)
+    throw new RangeError("LOCATION_FILTER: startObject requires startGroup");
+  if (f.endGroupDelta !== undefined && f.startObject === undefined)
+    throw new RangeError("LOCATION_FILTER: endGroupDelta requires startGroup+startObject");
+  if (f.endObject !== undefined && f.endGroupDelta === undefined)
+    throw new RangeError("LOCATION_FILTER: endObject requires endGroupDelta");
+  const w = new Writer;
+  if (f.startGroup !== undefined)
+    w.varint(f.startGroup);
+  if (f.startObject !== undefined)
+    w.varint(f.startObject);
+  if (f.endGroupDelta !== undefined)
+    w.varint(f.endGroupDelta);
+  if (f.endObject !== undefined)
+    w.varint(f.endObject);
+  return w.bytes();
+}
+function encodeLocationFilterOnlyParams(w, f) {
+  if (f !== undefined) {
+    w.varint(1).varint(MOQ_PARAM.LOCATION_FILTER).bytesLP(encodeLocationFilter(f));
+  } else {
+    w.varint(0);
+  }
+}
+// moq-wire-publish.ts
+var PUBLISH_STATE_NOTIFY_PARAM = {
+  LARGEST_OBJECT: 9,
+  FORWARD: 16,
+  LOCATION_FILTER: MOQ_PARAM.LOCATION_FILTER
+};
+// moq-wire-subscribe.ts
+function encodeSubscribe(m) {
+  const w = new Writer().varint(m.requestId).tuple(m.trackNamespace).strLP(m.trackName);
+  encodeLocationFilterOnlyParams(w, m.locationFilter);
+  return frameControl(MOQ_MSG.SUBSCRIBE, w.bytes());
+}
+// moq-wire-request-update.ts
+var REQUEST_UPDATE_PARAM = {
+  FORWARD: PUBLISH_STATE_NOTIFY_PARAM.FORWARD,
+  LOCATION_FILTER: MOQ_PARAM.LOCATION_FILTER
+};
+// moq-wire.ts
+var MOQ_MSG = {
+  SETUP: 12032,
+  GOAWAY: 16,
+  SUBSCRIBE: 3,
+  SUBSCRIBE_OK: 4,
+  REQUEST_ERROR: 5,
+  PUBLISH_NAMESPACE: 6,
+  REQUEST_OK: 7,
+  REQUEST_UPDATE: 2,
+  PUBLISH: 29,
+  PUBLISH_DONE: 11,
+  FETCH: 22,
+  FETCH_OK: 24,
+  TRACK_STATUS: 13,
+  SUBSCRIBE_NAMESPACE: 80,
+  NAMESPACE: 8,
+  NAMESPACE_DONE: 14,
+  PUBLISH_SKIPPED: 15,
+  PUBLISH_STATE_NOTIFY: 34
+};
+var MOQ_OBJECT_STATUS = {
+  NORMAL: 0,
+  END_OF_GROUP: 3,
+  END_OF_TRACK: 4
+};
+var MOQ_ROLE = { PUBLISHER: 0, SUBSCRIBER: 1, PUBSUB: 2 };
+
+class MoqProtocolViolationError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "MoqProtocolViolationError";
+  }
+}
+function frameControl(type, body) {
+  if (body.length > 65535)
+    throw new RangeError("control message body exceeds 16-bit length");
+  return new Writer().varint(type).u16(body.length).raw(body).bytes();
 }
 function parseControl(bytes) {
   const r = new Reader(bytes);
@@ -167,15 +270,15 @@ function parseControl(bytes) {
 }
 function encodeSetup(m) {
   const w = new Writer().varint(m.role).varint(m.maxSubscriptions);
+  const opts = [];
   if (m.path !== undefined)
-    w.varint(1).varint(1).strLP(m.path);
-  else
-    w.varint(0);
+    opts.push([1, new TextEncoder().encode(m.path)]);
+  if (m.maxRequestUpdates !== undefined)
+    opts.push([8, new Writer().varint(m.maxRequestUpdates).bytes()]);
+  w.varint(opts.length);
+  for (const [code, val] of opts)
+    w.varint(code).bytesLP(val);
   return frameControl(MOQ_MSG.SETUP, w.bytes());
-}
-function encodeSubscribe(m) {
-  const w = new Writer().varint(m.requestId).tuple(m.trackNamespace).strLP(m.trackName);
-  return frameControl(MOQ_MSG.SUBSCRIBE, w.bytes());
 }
 function encodePublishNamespace(m) {
   const w = new Writer().varint(m.requestId).tuple(m.trackNamespace).varint(0);
@@ -193,27 +296,25 @@ function untagFrame(bytes) {
     throw new RangeError("empty WS frame");
   return { kind: bytes[0], body: bytes.subarray(1) };
 }
-function encodeObject(o) {
-  return new Writer().varint(o.trackAlias).varint(o.groupId).varint(o.objectId).varint(o.status).bytesLP(o.status === MOQ_OBJECT_STATUS.NORMAL ? o.payload : new Uint8Array(0)).bytes();
-}
-function decodeObject(bytes) {
-  const r = new Reader(bytes);
-  const trackAlias = r.varint();
-  const groupId = r.varint();
-  const objectId = r.varint();
-  const status = r.varintNum();
-  const payload = r.bytesLP();
-  return { trackAlias, groupId, objectId, status, payload };
-}
 
 // moq-strand.ts
 var RELAY = process.env.WAVE_MOQ_RELAY ?? "wss://moq.wave.online";
 var PATH_BASE = process.env.WAVE_MOQ_PATH_PREFIX ?? "/v1";
 var TOKEN = process.env.WAVE_MOQ_TOKEN ?? "";
 var GATEWAY = process.env.WAVE_MOQ_GATEWAY ?? "https://api.wave.online";
+var DIRECT_JOIN_TOKEN = process.env.WAVE_MOQ_JOIN_TOKEN ?? "";
+var DIRECT_RELAY_WS_URL = process.env.WAVE_MOQ_RELAY_WS_URL ?? "";
+function directConnectReady() {
+  return DIRECT_JOIN_TOKEN !== "" && DIRECT_RELAY_WS_URL !== "";
+}
 function joinEnabled() {
   const v = (process.env.WAVE_MOQ_JOIN ?? "").trim().toLowerCase();
   return v === "1" || v === "true" || v === "on";
+}
+function connectMode() {
+  if (directConnectReady())
+    return "direct";
+  return joinEnabled() ? "join" : "legacy";
 }
 var DECLARED_PROTOCOL = (process.env.WAVE_MOQ_PROTOCOL ?? "").trim().toLowerCase();
 var GROUP_SIZE = 30;
@@ -244,6 +345,10 @@ function makeFramer(onFrame) {
 }
 async function resolveConnectUrl(role, ns, track) {
   const nsE = encodeURIComponent(ns), trackE = encodeURIComponent(track);
+  if (directConnectReady()) {
+    const sep = DIRECT_RELAY_WS_URL.includes("?") ? "&" : "?";
+    return `${DIRECT_RELAY_WS_URL}${sep}join=${encodeURIComponent(DIRECT_JOIN_TOKEN)}`;
+  }
   if (joinEnabled()) {
     if (!TOKEN)
       throw new Error("WAVE_MOQ_JOIN set but WAVE_MOQ_TOKEN missing (cannot authorize the mint)");
@@ -348,7 +453,7 @@ async function runPublisher(ns, track) {
   async function connectViaResolve(role, ns2, track2) {
     const url = await resolveConnectUrl(role, ns2, track2);
     const sock = await connectUrl(url);
-    log(`connected pub ns=${ns2} track=${track2} mode=${joinEnabled() ? "join" : "legacy"}`);
+    log(`connected pub ns=${ns2} track=${track2} mode=${connectMode()}`);
     send(sock, WS_KIND.CONTROL, encodeSetup({ role: MOQ_ROLE.PUBLISHER, maxSubscriptions: 0n }));
     await waitControl(sock, MOQ_MSG.SETUP);
     send(sock, WS_KIND.CONTROL, encodePublishNamespace({ requestId: 1n, trackNamespace: [ns2] }));
@@ -412,7 +517,7 @@ async function runSubscriber(ns, track) {
   async function connectAndSubscribe() {
     const url = await resolveConnectUrl("subscribe", ns, track);
     const sock = await connectUrl(url);
-    log(`connected sub ns=${ns} track=${track} mode=${joinEnabled() ? "join" : "legacy"}`);
+    log(`connected sub ns=${ns} track=${track} mode=${connectMode()}`);
     sock.addEventListener("message", (ev) => {
       const bytes = new Uint8Array(ev.data);
       let f;
