@@ -9,7 +9,8 @@
 # --enable-libsrt build, which packages don't cover). Mirrors containers/moq/Dockerfile (pure-Node control
 # plane + vendored strand) and containers/srt/egress/Dockerfile (apt-installed media tool, non-root runtime,
 # EXPOSE 8080, ENTRYPOINT node server.mjs) for idioms.
-FROM node:26-bookworm-slim
+# Pinned: Node.js 22.23.4, 24.22.1 and 26.12.1 are the first versions with the Brotli fix (CVE-2026-111497).
+FROM node:26.15.1-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214
 
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
     && rm -rf /var/lib/apt/lists/*

@@ -30,11 +30,12 @@ FROM debian:bookworm-slim
 
 # Prebuilt ffmpeg brings libvpx (VP8) + libopus (Opus); node 22 runs the tiny HTTP transcode service.
 # ca-certificates + curl are for the image's own healthcheck and TLS roots.
+# Pinned: Node.js 22.23.4, 24.22.1 and 26.12.1 are the first versions with the Brotli fix (CVE-2026-111497).
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
        ffmpeg ca-certificates curl gnupg \
   && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
-  && apt-get install -y --no-install-recommends nodejs \
+  && apt-get install -y --no-install-recommends nodejs=22.24.0-1nodesource1 \
   && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

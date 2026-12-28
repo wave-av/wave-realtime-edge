@@ -84,7 +84,8 @@ RUN cd /build/ffmpeg \
         --extra-ldflags="-L/usr/local/lib" \
     && make -j$(nproc) && make install
 
-FROM node:26-bookworm-slim
+# Pinned: Node.js 22.23.4, 24.22.1 and 26.12.1 are the first versions with the Brotli fix (CVE-2026-111497).
+FROM node:26.15.1-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214
 
 # Runtime shared libs matching the builder's --enable-lib* set + TLS/CA — no ffmpeg-dev/build toolchain here.
 RUN apt-get update && apt-get install -y --no-install-recommends \

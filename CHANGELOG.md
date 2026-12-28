@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Security
+
+- The container images pin Node.js to 22.24.0 or 26.15.1. Before, they used the newest release of each
+  line at build time, so an old build can lack the fix for CVE-2026-111497 (Node.js 22.23.4, 24.22.1
+  and 26.12.1 or newer have it).
+
 ### Fixed
 
 - `pr-agent` lane: fork-triggered `/` commands are now refused, and the AI
