@@ -4,7 +4,7 @@ Pulls a Cloudflare Stream `live_input`'s **LL-HLS** playback and republishes it 
 gateway WHIP path** (`/v1/whip/publish`) into the CF Realtime SFU — so a live CF Stream input becomes a
 normal SFU track and the recorder (#68) + any-to-any matrix (#86) attach unchanged.
 
-Frozen wire contract: `~/.claude/plans/wave-any-to-any-matrix/cf-stream-bridge-frozen-contract-DRAFT.md` (§5).
+Frozen wire contract: internal stream-bridge contract, draft (§5).
 
 ## Why LL-HLS, not WHEP (#211, root cause proven 2026-07-18)
 

@@ -2,7 +2,7 @@
 /**
  * F (#55) — Direct (Plane-2) any-protocol ingest → WAVE SFU bridge CONTROL PLANE.
  *
- * FROZEN CONTRACT: ~/.claude/plans/wave-any-to-any-matrix/any-protocol-ingest-frozen-contract-DRAFT.md
+ * FROZEN CONTRACT: internal any-protocol ingest contract, draft
  * (v0.1) §2/§3/§4/§6-F/§9. This is the thin control-only Worker organ for the SECOND ingest plane — the one
  * that terminates a NON-WebRTC contribution protocol (srt/rist/rtmp/moq) DIRECTLY in a per-protocol
  * Container, decodes, re-encodes to a WebRTC-negotiable codec, and republishes via WHIP into the SFU.

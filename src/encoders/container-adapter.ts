@@ -2,7 +2,7 @@
 /**
  * RT-R8 — Adapter A primitives: the CF Realtime WS media-transport (websocket-adapter) client + tap.
  *
- * VERIFIED build contract: ~/.claude/plans/realtime-recording-dedup/cf-ws-adapter-contract.md (verified vs
+ * VERIFIED build contract: internal WebSocket adapter contract (verified vs
  * cloudflare/realtime-examples `video-to-jpeg`). Two verified, pure, unit-testable primitives:
  *   1. createWebsocketAdapter — REST create-adapter call. The SFU dials OUT to OUR wss endpoint and pushes
  *      one track's media to us (we never pull). One create call can carry several tracks.

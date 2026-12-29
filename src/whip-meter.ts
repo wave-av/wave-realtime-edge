@@ -1,6 +1,6 @@
 // B3 (#98) — WHIP billing/metering emission cluster, split out of whip.ts (non-behavioral refactor).
 //
-// FROZEN CONTRACT: ~/.claude/plans/wave-any-to-any-matrix/whip-v1-frozen-contract.md (v1.1), §3/§4/§6-B3/§9.
+// FROZEN CONTRACT: internal WHIP contract (v1.1), §3/§4/§6-B3/§9.
 
 import { isEmitProvisioned, type UsageEnvelope, type MeterLine } from "./metering.js";
 import type { WhipEnv } from "./whip.js";

@@ -1,6 +1,6 @@
 // B3 (#98) — IETF WHIP v1 ingest listener (draft-ietf-wish-whip-09) for wave-realtime-edge.
 //
-// FROZEN CONTRACT: ~/.claude/plans/wave-any-to-any-matrix/whip-v1-frozen-contract.md (v1.1), §3/§4/§6-B3/§9.
+// FROZEN CONTRACT: internal WHIP contract (v1.1), §3/§4/§6-B3/§9.
 //
 // This is the dedicated `/v1/whip/*` SFU-only ingest surface. It is DISTINCT from the LK-rip #42
 // `/v1/realtime/ingress/whip/create` path (worker.ts INGRESS_ROUTE), which forwards to the Room DO `join`

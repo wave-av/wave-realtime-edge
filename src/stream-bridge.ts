@@ -4,7 +4,7 @@ import { parseStreamEvent } from "./stream-bridge-payload";
 /**
  * B1 (#91-a) — CF Stream Live → WAVE SFU bridge CONTROL PLANE (webhook receiver + lifecycle reconcile).
  *
- * FROZEN CONTRACT: ~/.claude/plans/wave-any-to-any-matrix/cf-stream-bridge-frozen-contract-DRAFT.md
+ * FROZEN CONTRACT: internal stream-bridge contract, draft
  * (v0.1) §2/§3/§6-B1/§9. This is the thin control-only Worker organ. It NEVER touches a media byte: on a
  * signed `live_input.connected` it resolves the input's org and dispatches the republisher CONTAINER
  * (`whep-to-whip`, B2) to start; on `.disconnected` it tells the container to stop. The media path —
