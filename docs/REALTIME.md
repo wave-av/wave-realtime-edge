@@ -169,7 +169,7 @@ Machine-readable spec: [`docs/api/openapi.yaml`](api/openapi.yaml)
 
 ## See also
 
-- [Protocol Plane framework](https://github.com/wave-av/wave-foundation/blob/master/frameworks/protocol-plane/README.md)
-- [Realtime-media framework](https://github.com/wave-av/wave-foundation/tree/master/frameworks/realtime-media) — substrate decision rules (LiveKit vs. custom DO SFU)
+- [Protocol Plane framework](https://github.com/wave-av/wave-foundation-public/blob/main/frameworks/protocol-plane/README.md)
+- [Realtime-media framework](https://github.com/wave-av/wave-foundation-public/tree/main/frameworks/realtime-media) — substrate decision rules (LiveKit vs. MUX)
 - [threat-model.md](../threat-model.md) — trust boundary and security posture
 - [WAVE Developer Portal](https://dev.wave.online)

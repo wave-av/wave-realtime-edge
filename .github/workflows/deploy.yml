@@ -32,7 +32,7 @@ name: deploy
 #
 # Worker runtime secrets are NOT set here — and NOT from this PUBLIC repo's CI (GitHub won't expose the org
 # DOPPLER_TOKEN to a public repo, and prod creds must never live here). Provision them from the PRIVATE
-# foundation hub: run wave-av/wave-foundation `provision-worker-secrets.yml` (workflow_dispatch) with
+# foundation hub: run its `provision-worker-secrets.yml` (workflow_dispatch) with
 # worker=wave-realtime-edge and secret_names="WAVE_SERVICE_TOKEN ELEVENLABS_API_KEY ELEVENLABS_VOICE_ID
 # CF_CALLS_APP_ID CF_CALLS_APP_SECRET" — values flow Doppler -> foundation CI -> Cloudflare. They include:
 #   CF_CALLS_APP_ID, CF_CALLS_APP_SECRET   — CF Realtime SFU app creds (sfu.ts)

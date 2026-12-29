@@ -56,7 +56,7 @@ tracks → publish verbatim → teardown, fail-loud. It is source-agnostic — d
   `dgram` socket per track, and feeds each datagram (parsed to a werift `RtpPacket`) onto a synthetic werift
   `MediaStreamTrack`. Werift-free by design — the track factory + RTP parser are injected (index.mjs supplies
   the real werift-backed ones), so it unit-tests with no werift install.
-- **WHIP-out leg** [`@wave-av/whip-publish`](../../../.ess-clones/wave-foundation/packages/whip-publish) v0.2.0
+- **WHIP-out leg** `@wave-av/whip-publish` v0.2.0
   `publish({ source: { tracks } })` — relay source mode (#758), `pc.addTrack()` verbatim.
 
 `server/index.mjs` owns the sole `werift` import: it wires the `pcFactory` + binds the werift primitives into
