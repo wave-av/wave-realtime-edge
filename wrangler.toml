@@ -229,8 +229,8 @@ WAVE_RTMS_PER_PARTICIPANT = "1"
 # `WAVE_REALTIME_EVENTS_EMIT === "1" && Boolean(WAVE_REALTIME_WEBHOOK_SECRET)`, so the value space is the
 # literal "1" or anything-else, and it carries no secret material. It lived as a `wrangler secret` on the prod
 # worker and in NO Doppler config, which meant the prod worker could not be rebuilt from SSOT for this name —
-# a clean re-provision silently shipped it absent and emission went dark with no signal
-# (wave-foundation#1178). Declaring it here makes the SSOT git, where the other arm flags already live.
+# a clean re-provision silently shipped it absent and emission went dark with no signal.
+# Declaring it here makes the SSOT git, where the other arm flags already live.
 # The real secret of the pair, WAVE_REALTIME_WEBHOOK_SECRET, stays a `wrangler secret` sourced from Doppler:
 # without it this flag is inert on its own, so arming here exposes nothing.
 # NOT restated under [env.canary.vars] — named envs do not inherit top-level [vars], so the canary stays
@@ -676,7 +676,7 @@ bucket_name = "wave-realtime-recordings-canary"
 # the prod id here would let canary egress arm/disarm mutate PROD kill-switch + concurrency-cap state.
 # CREATED 2026-08-13 as `wave-realtime-edge-canary-RT_MEETING_ORG` — and it is DISTINCT from the prod id
 # above (canary 8a1adad9…, prod 4acd6ec7…), which is the property this whole comment exists to protect.
-# Minted through the governed path, NOT by hand: wave-foundation's `provision-kv-namespace.yml`
+# Minted through the governed path, NOT by hand: WAVE's internal `provision-kv-namespace.yml`
 # (workflow_dispatch, run 31731783720). That workflow exists because minting needs a CF token with
 # `Workers KV Storage:Edit`, which the Doppler wave/prd token does not carry and which a PUBLIC repo's CI
 # cannot reach — the reason this line sat as a literal `TODO-` placeholder long enough that the first
