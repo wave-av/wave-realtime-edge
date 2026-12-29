@@ -16,7 +16,7 @@
 # (wave-conformance receipts/ffmpeg9-stall-2026-08-05-VERDICT.md, H3) confirmed FFmpeg 9.0's `-readrate` rework
 # (pace on the SLOWEST live stream, not the first-to-finish) eliminates the sparse-subtitle stall this leg's own
 # `-re` flag (server/hls-source.mjs:69) is exposed to: 4 stall events/run on 8.1.1-class vs 0/run on 9.0, N=3x2,
-# reproduced twice. R23 (governance/plans/ffmpeg9-lei/RECEIPTS.md) names THIS file (hls-source.mjs:73 `-c:v libvpx`,
+# reproduced twice. An internal test record (R23) names THIS file (hls-source.mjs:73 `-c:v libvpx`,
 # :81 `-c:a libopus`) the ONE live `-readrate` beneficiary mapped in the E7 streaming-wins sweep — every other 9.0
 # streaming win in that sweep was parked, unmapped to a site this repo runs. The bookworm apt package this Dockerfile
 # used to install floats on whatever the base image resolves (channel-watch: bookworm apt ships FFmpeg 5.1.9 —

@@ -1,6 +1,6 @@
 // B3 (#98) — WHIP KV record/resource cluster, split out of whip.ts (non-behavioral refactor).
 //
-// FROZEN CONTRACT: ~/.claude/plans/wave-any-to-any-matrix/whip-v1-frozen-contract.md (v1.1), §3/§4/§6-B3/§9.
+// FROZEN CONTRACT: internal WHIP contract (v1.1), §3/§4/§6-B3/§9.
 
 /** WHIP resource ids are opaque url-safe tokens we mint; guard before path interpolation / KV keys. */
 export const RESOURCE_ID = /^[0-9a-zA-Z_-]{8,128}$/;
