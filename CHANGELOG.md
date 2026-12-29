@@ -9,7 +9,9 @@ All notable changes to this project are documented here. The format is based on
 ### Fixed
 
 - The per-participant MoQ encoder (`containers/moq-encode`) speaks the live relay's MoQ draft 20. Its client still
-  spoke draft 18, so the relay misread every audio and video object it sent.
+  spoke draft 18, so the relay misread every audio and video object it sent. The container still gets no join token,
+  which the live relay requires. The new client also reads `WAVE_MOQ_JOIN_TOKEN` and `WAVE_MOQ_RELAY_WS_URL`. Do not set
+  them for this container: they send every participant to one address.
 - `pr-agent` lane: fork-triggered `/` commands are now refused, and the AI
   call's budget fits inside its step. Three defects, one of them only visible
   once the first was fixed.
