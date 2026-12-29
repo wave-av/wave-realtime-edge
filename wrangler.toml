@@ -676,7 +676,7 @@ bucket_name = "wave-realtime-recordings-canary"
 # (workflow_dispatch, run 31731783720). That workflow exists because minting needs a CF token with
 # `Workers KV Storage:Edit`, which the Doppler wave/prd token does not carry and which a PUBLIC repo's CI
 # cannot reach — the reason this line sat as a literal `TODO-` placeholder long enough that the first
-# person to actually use the canary hit it (wave-av/claude-workstation#2888). Re-dispatching is safe: a
+# person to actually use the canary hit it. Re-dispatching is safe: a
 # second run REUSED this same id rather than minting a duplicate (run 31731858205), and >1 namespace
 # sharing a title is refused outright rather than resolved arbitrarily.
 # Inert-for-now note: canary does NOT currently arm routed egress with a cost guard (RT_MEETING_ORG is not
