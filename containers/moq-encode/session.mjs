@@ -108,4 +108,4 @@ export function createSessionManager({
 }
 
 /** The default, real (non-test) session manager instance used by server.mjs. */
-export const defaultSession = createSessionManager();
+export const defaultSession = createSessionManager({ log: (line) => console.error(`[moq-encode] ${line}`) });
