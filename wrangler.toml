@@ -387,6 +387,10 @@ id = "4acd6ec7b04546ba8767f2353d5394e8"   # `wrangler kv namespace create RT_MEE
 #   WAVE_SERVICE_TOKEN   — bearer the metering tap presents to the gateway /v1/internal/usage path.
 #                          `wrangler secret put WAVE_SERVICE_TOKEN` (Doppler wave/prd). Unset → no emit.
 #
+# ── Per-participant MoQ egress (moq-publish-container.ts) — wrangler SECRET ──
+#   WAVE_MOQ_TOKEN       — WAVE key with the scope moq:write. The MoQ encoder asks the gateway with it for one join token
+#                          per participant and track. Unset → the live relay refuses the encoder (401).
+#
 # ── Internal gateway-trust seal (dispatch-helpers.ts gatewayGate; zoom-rtms-bridge-do.ts:317,319) — wrangler SECRET ──
 #   WAVE_INTERNAL_SECRET — HMAC/shared secret the edge checks on the `x-wave-internal` seal. Set live (proven #155:
 #                          bogus seal → 401, gateway's WAVE_REALTIME_INTERNAL_SECRET seal → passes). Also fuels the

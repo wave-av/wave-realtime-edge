@@ -52,6 +52,13 @@ Every recovered Opus/VP8 unit is then framed `[u32BE len][body]` onto the corres
 
 ## Security posture
 
+- `WAVE_MOQ_TOKEN` (a WAVE key with the scope `moq:write`, a secret of the Worker) and `WAVE_MOQ_JOIN=1` let each
+  publisher ask the gateway for a join token for its own track. The live relay refuses a publisher without one. ffmpeg
+  does not get the key. After a refusal the container logs the reason, and the pipeline waits 5 seconds before it asks
+  again.
+- The gateway accepts only names of `a-z`, `0-9` and `-`, up to 64 characters. Any other namespace or track name is
+  replaced by its SHA-256 in hex (`relayName` in `participant.mjs`). The namespace always is, so a subscriber must
+  use the replaced name.
 - `SAFE_UID` (`demux.mjs`) gates every uid BEFORE it can name a spawned process or MoQ track — an unsafe
   uid is dropped in `session.mjs`, never reaches `participant.mjs`.
 - `decodeMoqFrame` returns `null` rather than throwing on any malformed input (validate-untrusted-input,

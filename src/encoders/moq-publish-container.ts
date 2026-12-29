@@ -16,8 +16,27 @@
  */
 import { Container } from "@cloudflare/containers";
 
+interface MoqPublishContainerEnv {
+  /** WAVE key with the scope moq:write. Worker secret, never logged. */
+  WAVE_MOQ_TOKEN?: string;
+}
+
+/**
+ * What the container gets from the Worker. With the key, each participant's publisher asks the gateway for a join token for
+ * its own track. The live relay refuses a publisher without one. Nothing else is handed over.
+ */
+export function moqPublishContainerEnvVars(env: MoqPublishContainerEnv | undefined): Record<string, string> | undefined {
+  return env?.WAVE_MOQ_TOKEN ? { WAVE_MOQ_JOIN: "1", WAVE_MOQ_TOKEN: env.WAVE_MOQ_TOKEN } : undefined;
+}
+
 /** Path A-style container the worker reaches for per-participant MoQ publish (encode + relay to MoQ egress). */
-export class MoqPublishContainer extends Container {
+export class MoqPublishContainer extends Container<MoqPublishContainerEnv> {
   defaultPort = 8080;
   sleepAfter = "5m";
+
+  constructor(ctx: ConstructorParameters<typeof Container>[0], env: MoqPublishContainerEnv) {
+    super(ctx, env);
+    const forwarded = moqPublishContainerEnvVars(env);
+    if (forwarded) this.envVars = forwarded;
+  }
 }

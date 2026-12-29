@@ -13,6 +13,7 @@
 // teardown idioms proven in containers/moq/server.mjs.
 import { spawn } from 'node:child_process';
 import { Buffer } from 'node:buffer';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { makeIvfParser } from './ivf.mjs';
@@ -20,6 +21,17 @@ import { listenRtp } from './rtp.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const STRAND = join(HERE, 'moq-strand.mjs');
+const RETRY_MS = 5000;
+
+/** The gateway gives out join tokens only for names of this form. Any other name is replaced by its SHA-256. */
+const RELAY_NAME = /^[a-z0-9-]{1,64}$/;
+const relayName = (name) => (RELAY_NAME.test(name) ? name : createHash('sha256').update(name).digest('hex'));
+
+/** ffmpeg reads media from outside, so it must not hold the key that publishes. */
+function ffmpegEnv() {
+  const { WAVE_MOQ_TOKEN: _key, ...env } = process.env;
+  return env;
+}
 
 const waitReady = (proc, name, ms = 15000) =>
   new Promise((res, rej) => {
@@ -35,6 +47,34 @@ const waitReady = (proc, name, ms = 15000) =>
     proc.on('exit', (code) => rej(new Error(`${name} exited early (code ${code})`)));
   });
 const tail = (s) => s.trim().split('\n').slice(-6).join(' | ') || '(no stderr)';
+/** Node quotes a malformed key in its error text, so take the key out before the text is logged. */
+const withoutKey = (s) => (process.env.WAVE_MOQ_TOKEN ? s.replaceAll(process.env.WAVE_MOQ_TOKEN, '[key]') : s);
+
+/**
+ * Start the MoQ publisher for one track. It gets its own join token for that track (WAVE_MOQ_JOIN, WAVE_MOQ_TOKEN).
+ * `leaving` ends a publisher that is still starting. The relay keeps only the newest publisher of a track, so a late one
+ * would push out the publisher of a participant who has come back.
+ */
+async function startPublisher(ns, track, leaving) {
+  const proc = spawn('node', [STRAND, 'pub', relayName(ns), relayName(track)], { stdio: ['pipe', 'ignore', 'pipe'] });
+  let err = '';
+  proc.stderr.on('data', (d) => {
+    err += d;
+    if (err.length > 8192) err = err.slice(-8192);
+  });
+  const kill = () => proc.kill();
+  leaving.addEventListener('abort', kill, { once: true });
+  try {
+    await waitReady(proc, `pub:${track}`);
+    if (leaving.aborted) throw new Error('participant left'); // "ready" can still be on its way when stop() runs
+  } catch (e) {
+    kill();
+    throw new Error(`${e?.message ?? e} :: strand stderr: ${tail(withoutKey(err))}`);
+  } finally {
+    leaving.removeEventListener('abort', kill);
+  }
+  return { proc, stderr: () => err };
+}
 
 /** Frame one body onto a moq-strand pub child's stdin: [u32BE len][body] (moq-strand's own stdin contract). */
 function writeFramed(strandProc, body) {
@@ -62,21 +102,11 @@ function allocRtpPort() {
   return port;
 }
 
-async function spawnAudioPipeline(uid, ns, log) {
+async function spawnAudioPipeline(uid, ns, log, leaving) {
   const track = `a-${uid}`;
   const port = allocRtpPort();
 
-  const pub = spawn('node', [STRAND, 'pub', ns, track], { stdio: ['pipe', 'ignore', 'pipe'] });
-  let pubErr = '';
-  pub.stderr.on('data', (d) => {
-    pubErr += d;
-    if (pubErr.length > 8192) pubErr = pubErr.slice(-8192);
-  });
-  try {
-    await waitReady(pub, `pub:${track}`);
-  } catch (e) {
-    throw new Error(`${e?.message ?? e} :: strand stderr: ${tail(pubErr)}`);
-  }
+  const { proc: pub, stderr: pubErr } = await startPublisher(ns, track, leaving);
 
   const rtpSock = listenRtp(port, (opusPacket) => writeFramed(pub, opusPacket));
 
@@ -87,7 +117,7 @@ async function spawnAudioPipeline(uid, ns, log) {
       '-c:a', 'libopus', '-b:a', '64k', '-application', 'audio', '-frame_duration', '20',
       '-f', 'rtp', `rtp://127.0.0.1:${port}`,
     ],
-    { stdio: ['pipe', 'ignore', 'pipe'] }
+    { stdio: ['pipe', 'ignore', 'pipe'], env: ffmpegEnv() }
   );
   let ffErr = '';
   ff.stderr.on('data', (d) => {
@@ -133,24 +163,14 @@ async function spawnAudioPipeline(uid, ns, log) {
         /* already dead */
       }
     },
-    tail: () => tail(ffErr || pubErr),
+    tail: () => tail(ffErr || pubErr()),
   };
 }
 
-async function spawnVideoPipeline(uid, ns, log) {
+async function spawnVideoPipeline(uid, ns, log, leaving) {
   const track = `v-${uid}`;
 
-  const pub = spawn('node', [STRAND, 'pub', ns, track], { stdio: ['pipe', 'ignore', 'pipe'] });
-  let pubErr = '';
-  pub.stderr.on('data', (d) => {
-    pubErr += d;
-    if (pubErr.length > 8192) pubErr = pubErr.slice(-8192);
-  });
-  try {
-    await waitReady(pub, `pub:${track}`);
-  } catch (e) {
-    throw new Error(`${e?.message ?? e} :: strand stderr: ${tail(pubErr)}`);
-  }
+  const { proc: pub, stderr: pubErr } = await startPublisher(ns, track, leaving);
 
   const ff = spawn(
     'ffmpeg',
@@ -159,7 +179,7 @@ async function spawnVideoPipeline(uid, ns, log) {
       '-c:v', 'libvpx', '-deadline', 'realtime', '-cpu-used', '8', '-g', '30', '-b:v', '1M',
       '-f', 'ivf', 'pipe:1',
     ],
-    { stdio: ['pipe', 'pipe', 'pipe'] }
+    { stdio: ['pipe', 'pipe', 'pipe'], env: ffmpegEnv() }
   );
   let ffErr = '';
   ff.stderr.on('data', (d) => {
@@ -203,7 +223,7 @@ async function spawnVideoPipeline(uid, ns, log) {
         /* already dead */
       }
     },
-    tail: () => tail(ffErr || pubErr),
+    tail: () => tail(ffErr || pubErr()),
   };
 }
 
@@ -217,54 +237,60 @@ export function spawnParticipant(uid, ns, log) {
   let audioPromise = null;
   let video = null;
   let videoPromise = null;
+  const leaving = new AbortController();
+
+  // Frames keep coming after a failed start. Each new try starts a process and asks for a token, so wait before the next.
+  function failed(kind, e, retry) {
+    if (leaving.signal.aborted) throw e;
+    log(`${kind} pipeline failed uid=${uid}: ${e?.message ?? e}`);
+    setTimeout(retry, RETRY_MS).unref();
+    throw e;
+  }
 
   function getAudio() {
     if (audio) return Promise.resolve(audio);
     if (!audioPromise) {
-      audioPromise = spawnAudioPipeline(uid, ns, log)
+      audioPromise = spawnAudioPipeline(uid, ns, log, leaving.signal)
         .then((h) => {
           audio = h;
           return h;
         })
-        .catch((e) => {
-          audioPromise = null; // allow a later retry rather than wedging permanently
-          throw e;
-        });
+        .catch((e) => failed('audio', e, () => { audioPromise = null; }));
     }
     return audioPromise;
   }
   function getVideo() {
     if (video) return Promise.resolve(video);
     if (!videoPromise) {
-      videoPromise = spawnVideoPipeline(uid, ns, log)
+      videoPromise = spawnVideoPipeline(uid, ns, log, leaving.signal)
         .then((h) => {
           video = h;
           return h;
         })
-        .catch((e) => {
-          videoPromise = null;
-          throw e;
-        });
+        .catch((e) => failed('video', e, () => { videoPromise = null; }));
     }
     return videoPromise;
   }
 
   return {
     writeAudio(payload) {
+      if (leaving.signal.aborted) return;
       getAudio()
         .then((h) => h.write(payload))
-        .catch((e) => log(`audio pipeline failed uid=${uid}: ${e?.message ?? e}`));
+        .catch(() => {}); // logged once in failed()
     },
     writeVideo(payload) {
+      if (leaving.signal.aborted) return;
       getVideo()
         .then((h) => h.write(payload))
-        .catch((e) => log(`video pipeline failed uid=${uid}: ${e?.message ?? e}`));
+        .catch(() => {}); // logged once in failed()
     },
     touch() {
       /* no-op placeholder: session.mjs owns the idle-timestamp map, this exists so callers can treat
        * every participant handle uniformly even before either pipeline has spawned. */
     },
     async stop() {
+      leaving.abort();
       const tasks = [];
       if (audio) tasks.push(audio.stop());
       if (video) tasks.push(video.stop());
