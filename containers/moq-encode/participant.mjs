@@ -48,7 +48,10 @@ const waitReady = (proc, name, ms = 15000) =>
   });
 const tail = (s) => s.trim().split('\n').slice(-6).join(' | ') || '(no stderr)';
 /** Node quotes a malformed key in its error text, so take the key out before the text is logged. */
-const withoutKey = (s) => (process.env.WAVE_MOQ_TOKEN ? s.replaceAll(process.env.WAVE_MOQ_TOKEN, '[key]') : s);
+const withoutKey = (s) => {
+  const key = process.env.WAVE_MOQ_TOKEN?.trim(); // Node also trims it before it quotes it
+  return key ? s.replaceAll(key, '[key]') : s;
+};
 
 /**
  * Start the MoQ publisher for one track. It gets its own join token for that track (WAVE_MOQ_JOIN, WAVE_MOQ_TOKEN).

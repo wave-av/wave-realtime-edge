@@ -104,7 +104,7 @@ test('a participant who leaves just as the publisher is ready does not start ffm
 });
 
 test('a malformed key does not reach the log', async () => {
-  process.env.WAVE_MOQ_TOKEN = 'secret-start\nsecret-end';
+  process.env.WAVE_MOQ_TOKEN = 'secret-start\nsecret-end\n';
   try {
     const { logs } = await publish(['101'], { until: (_calls, log) => log.length > 0 });
     assert.match(logs[0], /join exchange/);
