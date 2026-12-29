@@ -65,6 +65,8 @@ export async function streamingTranscribe(
     smart_format: "true",
     endpointing: "300",
     utterance_end_ms: "1000",
+    // Without this, Deepgram keeps the audio and transcript to improve its models. The opt-out is per request.
+    mip_opt_out: "true",
   });
   params.set("token", apiKey);
   const url = `wss://api.deepgram.com/v1/listen?${params}`;

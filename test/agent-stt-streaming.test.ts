@@ -83,6 +83,24 @@ describe("streamingTranscribe", () => {
     expect(result).toEqual({ isFinal: true, transcript: "hello world" });
   });
 
+  it("opts every request out of Deepgram's Model Improvement Program", async () => {
+    const env = { DEEPGRAM_API_KEY: "test-key" } as any;
+
+    const resultP = streamingTranscribe(new Uint8Array(100), env);
+    const ws = mocks[0];
+    ws.onmessage?.({
+      data: JSON.stringify({
+        channel: { alternatives: [{ transcript: "ok" }] },
+        is_final: true,
+      }),
+    });
+    await resultP;
+
+    const url = new URL(ws.url);
+    expect(url.origin + url.pathname).toBe("wss://api.deepgram.com/v1/listen");
+    expect(url.searchParams.getAll("mip_opt_out")).toEqual(["true"]);
+  });
+
   it("throws when DEEPGRAM_API_KEY is missing", async () => {
     const pcm = new Uint8Array(100);
     const env = {} as any;
