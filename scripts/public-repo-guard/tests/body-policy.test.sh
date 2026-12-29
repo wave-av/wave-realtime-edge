@@ -46,6 +46,12 @@ expect 1 'private repo + credential name' \
   'Flip is live: WAVE_VIEWPORT_LEASE_SECRET is bound on fixture-repo-a now.'
 expect 1 'private repo + credential name, reverse order' \
   'The MOQ_JOIN_SECRET was added; fixture-repo-b picks it up on deploy.'
+# Regression: a \b before the credential name once killed the name-first
+# direction for multi-part names — inside EXAMPLE_API_TOKEN the pattern can only
+# match API_TOKEN, which sits after `_`, a word character. Note the line carries
+# no other operational phrase, so only the credential-name alternative can fire.
+expect 1 'private repo + multi-part credential name, name first' \
+  'fixture-repo-a reads EXAMPLE_API_TOKEN at startup.'
 expect 1 'private repo + secret count' \
   'fixture-repo-a went from 74 secrets to 75 after this change.'
 expect 1 'private repo + service binding' \
