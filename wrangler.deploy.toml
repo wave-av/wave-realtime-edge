@@ -4,6 +4,7 @@ compatibility_date = "2026-04-15"
 compatibility_flags = ["nodejs_compat"]
 # Customer-facing realtime surface; never serve a workers.dev fallback for a paid host (siblings: false).
 workers_dev = false
+preview_urls = false
 
 # CF-3 — customer-facing realtime surface (url-naming convention: <proto>.wave.online).
 # ROUTES PLACEMENT LAW (config-no-silent-noop): `routes` MUST be a top-level key BEFORE any [table]
