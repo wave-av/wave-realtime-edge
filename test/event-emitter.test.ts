@@ -1,6 +1,6 @@
 // LK-rip #46 — WAVE SFU room/session event emitter tests (TDD).
 //
-// Covers the PR #4985 contract invariants: event shape matches the schema, HMAC-SHA256 `wave-signature`
+// Covers the webhook contract invariants: event shape matches the schema, HMAC-SHA256 `wave-signature`
 // signing, flag-off = NO emit (DORMANT), session_minutes computed correctly (publish-gated, fractional),
 // and fail-open emit (a non-2xx / network error never throws). No live network — the fetch is injected.
 

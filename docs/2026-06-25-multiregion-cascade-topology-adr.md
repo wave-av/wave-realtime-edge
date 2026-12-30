@@ -24,7 +24,7 @@ and the per-region recorder placement; it changes no code (the hard-gate is
 - **One recorder per room.** `recorder-target.ts` binds a single `RECORDER` Container DO
   (`idFromName`, ◆-gated), co-located with the Room DO. One colo records; distant legs are
   recorded only as they survive the single-colo relay.
-- **Realtime mixes are SKIP / unique-per-conference.** Per `wave-storage-meter` registry,
+- **Realtime mixes are SKIP / unique-per-conference.** Per the storage meter's registry,
   `wave-realtime-recordings` is `dedupTier: SKIP` — "a realtime mix is unique per conference
   (~0 byte-identical recurrence)". So per-region recordings are NOT byte-identical to each
   other; the dedup substrate does not silently collapse them (see §Record).
