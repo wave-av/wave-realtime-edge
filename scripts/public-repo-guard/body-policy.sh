@@ -199,8 +199,14 @@ if [[ -n "${GUARD_PRIVATE_REPOS:-}" ]]; then
     # repeating the private repo + wiring detail ("the guard blocked <repo> for
     # naming X_SECRET"), so gate discussion earns no exemption here either;
     # `guard:allow <reason>` stays as the visible escape hatch.
+    #
+    # (?<![A-Za-z]) and no \b before OPS_DETAIL: its credential alternative cannot
+    # span an underscore, so inside a multi-part name like EXAMPLE_API_TOKEN the
+    # only sub-match (API_TOKEN) sits after `_`, a word character. A leading \b
+    # there silently killed the name-first direction for exactly those names. The
+    # lookbehind still keeps "bound on" from matching inside "inbound on".
     check BLOCK private-repo-ops \
-      "(?i)\\b(?:${_ALT})\\b(?s:.{0,140}?)\\b${OPS_DETAIL}|${OPS_DETAIL}(?s:.{0,140}?)\\b(?:${_ALT})\\b" \
+      "(?i)\\b(?:${_ALT})\\b(?s:.{0,140}?)(?<![A-Za-z])${OPS_DETAIL}|${OPS_DETAIL}(?s:.{0,140}?)\\b(?:${_ALT})\\b" \
       'A private WAVE repo named alongside internal operational detail (credential name, secret binding, or secret count) — the wiring topology is not public' \
       multiline
   else
