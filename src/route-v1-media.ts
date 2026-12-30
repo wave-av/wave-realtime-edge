@@ -53,7 +53,7 @@ export async function maybeHandleV1MediaRoutes(
 	const destRes = await maybeHandleEgressDestinations(request, env as EgressDestinationsEnv, gatewayGate, SAFE_ORG);
 	if (destRes) return destRes;
 
-	// ── W1 HUB egress arm/teardown (wave-zoom#46) — /v1/egress/arm + /v1/egress/teardown. INERT behind
+	// ── W1 HUB egress arm/teardown — /v1/egress/arm + /v1/egress/teardown. INERT behind
 	// EGRESS_ROUTER_ENABLED AND EGRESS_DEST_MGMT_ENABLED (either off → falls through, 501 below). ──
 	const armRes = await maybeHandleEgressArmRoute(request, env as EgressArmRouteEnv, gatewayGate, SAFE_ORG);
 	if (armRes) return armRes;

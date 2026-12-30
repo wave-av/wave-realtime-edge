@@ -1,4 +1,4 @@
-// W1 slice-1b (Zoom Live Media epic, wave-zoom#46) — tests for emitEgressLegUsage.
+// W1 slice-1b (Zoom Live Media) — tests for emitEgressLegUsage.
 // Mirrors test/metering.test.ts's emitParticipantUsage coverage: envelope shape, stable/idempotent
 // event_id, fail-open (throwing fetch + non-2xx never propagate), and each leg's SKU mapping.
 

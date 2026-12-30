@@ -14,7 +14,7 @@ import { handleWhep, whepEgressEnabled, type WhepEnv } from "./whep";
 import { maybeHandleWhepSources, type WhepSourcesEnv } from "./whep-sources";
 // W1 O3 (wre#289) egress destinations (#17 SSRF + #18 encrypt-at-rest). INERT: EGRESS_DEST_MGMT_ENABLED.
 import { maybeHandleEgressDestinations, type EgressDestinationsEnv } from "./egress-destinations";
-// W1 HUB egress arm/teardown (wave-zoom#46) — /v1/egress/arm + /v1/egress/teardown, the spoke-facing thin HTTP
+// W1 HUB egress arm/teardown — /v1/egress/arm + /v1/egress/teardown, the spoke-facing thin HTTP
 // wrap of armExternalRtmpRestream (egress-arm.ts). INERT: EGRESS_ROUTER_ENABLED AND EGRESS_DEST_MGMT_ENABLED.
 import { maybeHandleEgressArmRoute, type EgressArmRouteEnv } from "./egress-arm-route";
 // B1 (#91-a) — CF Stream Live → SFU bridge CONTROL PLANE. INERT behind STREAM_BRIDGE_ENABLED. worker.ts only
@@ -100,7 +100,7 @@ export async function dispatch(
 		// GIT_SHA is stamped at deploy time (`wrangler deploy --var GIT_SHA:<sha>`, deploy.yml) —
 		// never committed here. Echoed as BOTH `version` (fixes the long-standing "version":"dev"
 		// stale-receipt bug) and `sha` (the exact key CI's post-deploy verify step parses, matching
-		// the wave-media-edge/wave-spoke-template fleet convention). Falls back to "dev" locally /
+		// the convention in sibling WAVE services). Falls back to "dev" locally /
 		// in a dry-run where no GIT_SHA var was passed.
 		return Response.json({
 			ok: true,

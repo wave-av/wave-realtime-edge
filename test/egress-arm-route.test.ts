@@ -1,4 +1,4 @@
-// W1 HUB egress arm/teardown (wave-zoom#46) — the spoke-facing /v1/egress/arm + /v1/egress/teardown thin HTTP
+// W1 HUB egress arm/teardown — the spoke-facing /v1/egress/arm + /v1/egress/teardown thin HTTP
 // wrap. Proves: arm returns {ok,outputId,inputId} on a clean provision, 404 when either flag is off, 400 on a
 // non-rtmp dest; teardown calls deleteOutput idempotently (404 from CF → still ok), emits the rtmp-out meter,
 // is fail-open when the metering emit itself would reject, and stays INERT (no network call at all) when

@@ -1,4 +1,4 @@
-// W1 slice-1b (Zoom Live Media epic, wave-zoom#46) — INERT egress-leg metering helper.
+// W1 slice-1b (Zoom Live Media) — INERT egress-leg metering helper.
 //
 // Mirrors src/metering.ts's emitParticipantUsage EXACTLY: same env (GATEWAY_BASE_URL +
 // WAVE_SERVICE_TOKEN), same POST /v1/internal/usage envelope shape ({org, usage:{meter,

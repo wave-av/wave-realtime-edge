@@ -1,4 +1,4 @@
-# wave-spoke-template — threat model
+# Threat model
 
 A spoke is a **thin** WAVE Protocol Plane edge surface. Its security posture is deliberately small: it
 reverse-proxies `/api/*` to `api.wave.online` and serves a few static pages. **All authentication,
