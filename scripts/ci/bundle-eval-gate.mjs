@@ -190,7 +190,7 @@ async function main() {
       // plain `child.kill()` only signals the single process node spawned; on Linux CI `npx`
       // resolves through an extra shell/exec hop, so that lone SIGTERM never reached the
       // grandchildren, which then kept running as orphans holding the piped stdout/stderr open.
-      // Ported from wave-av/wave-voice-edge, which hit and fixed this exact class first.
+      // Ported from a sibling WAVE service, which hit and fixed this exact class first.
       detached: true,
     },
   );
@@ -247,7 +247,7 @@ async function main() {
   // that the single un-grouped SIGTERM never reached). That ad hoc finally-based force-exit fixed
   // the SYMPTOM (the job now always terminates) but not the ROOT CAUSE (the orphaned
   // esbuild/workerd/docker-exec grandchildren were still left running). This is the fleet-standard
-  // fix, ported from wave-av/wave-voice-edge (scripts/ci/bundle-eval-gate.mjs), which hit and fixed
+  // fix, ported from the same script in a sibling WAVE service, which hit and fixed
   // this exact class first: kill the whole process group, not just the immediate child.
   const shutdown = async () => {
     if (child.exitCode !== null || child.signalCode !== null) return;

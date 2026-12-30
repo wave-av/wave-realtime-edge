@@ -1,6 +1,6 @@
 // LK-rip #46 — WAVE-native SFU room/session event EMITTER (flag-gated, DORMANT by default).
 //
-// The WSC-side INGEST already merged (PR #4985: POST /api/v1/argus/webhooks/wave-realtime — HMAC-SHA256
+// The WSC-side INGEST already merged (POST /api/v1/argus/webhooks/wave-realtime — HMAC-SHA256
 // `wave-signature`, Zod envelope, maps WAVE events → canonical Argus vocabulary, fans into Inngest as
 // vendor='wave', and on `session.ended` meters wave_realtime_{video,audio}_minutes to the gateway). This
 // file is the missing other half: the wave-realtime-edge SFU emitting those room/session lifecycle events.
@@ -9,7 +9,7 @@
 // NOTHING to Argus. This adds the observability fan-in the LiveKit webhook currently carries — the gap that
 // gates retiring the LiveKit webhook + its livekit-server-sdk import (cutover #48).
 //
-// CONTRACT (verbatim from PR #4985 body — implement to THIS exactly):
+// CONTRACT (as agreed with the web app — implement to THIS exactly):
 //   • Transport: POST JSON to https://app.wave.online/api/v1/argus/webhooks/wave-realtime
 //   • Auth:      header `wave-signature: <hex hmac-sha256(rawBody, WAVE_REALTIME_WEBHOOK_SECRET)>`
 //   • Events:    room.started | room.finished | participant.joined | participant.left |
@@ -85,7 +85,7 @@ export interface EventEmitEnv {
   WSC_EVENTS_URL?: string;
 }
 
-/** The contract's prod ingest URL (PR #4985). Overridable via WSC_EVENTS_URL (e.g. staging). */
+/** The contract's prod ingest URL. Overridable via WSC_EVENTS_URL (e.g. staging). */
 export const DEFAULT_WSC_EVENTS_URL = "https://app.wave.online/api/v1/argus/webhooks/wave-realtime";
 
 /** True only when an operator has ARMED the flag AND provisioned the shared secret (else INERT). */

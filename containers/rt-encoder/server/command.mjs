@@ -163,8 +163,8 @@ export function buildCommand({ sourceCodec, targetCodec = null, available = new 
 
 // ── #83/#75 AV1-DEFAULT master-encode profile (INERT behind AV1_DEFAULT, default-off) ────────────────
 // Today the DEFAULT path (no x-target-codec) emits jpeg→VP8 byte-identical. #83 makes the master encode
-// profile default to AV1 for ELIGIBLE inputs — mirroring the selectEncodeProfile rules merged in
-// wave-storage-meter PR #48: AV1 only for wave-CONVERTED (not a sacred original), NON-remux, encoder-
+// profile default to AV1 for ELIGIBLE inputs — mirroring the selectEncodeProfile rules in
+// WAVE's storage metering: AV1 only for wave-CONVERTED (not a sacred original), NON-remux, encoder-
 // SUPPORTED inputs; a sacred original keeps its codec; AV1 ALWAYS implies a transcode, never an is_derivable
 // passthrough. This Worker's /encode raw frame sources (jpeg = a live SFU-decoded video frame, pcm = decoded
 // audio) are wave-converted + non-remux + non-sacred BY CONSTRUCTION — the SFU already decoded them — so the

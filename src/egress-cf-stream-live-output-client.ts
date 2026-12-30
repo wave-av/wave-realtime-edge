@@ -125,7 +125,7 @@ function summarizeErrors(errors: unknown): string {
 export type DeleteOutputResult = { readonly ok: true; readonly notFound: boolean } | { readonly ok: false; readonly status: number; readonly reason: string };
 
 /**
- * DELETE one CF Stream Live Output (W1 O1 teardown half, wre#287/wave-zoom#46). Mirrors
+ * DELETE one CF Stream Live Output (W1 O1 teardown half, #287). Mirrors
  * `CfStreamLiveClientImpl.bestEffortDeleteInput`'s call shape (same `CF_API_BASE`, same bearer auth) but is NOT
  * best-effort/void — the caller (`/v1/egress/teardown`) needs to know whether the delete actually happened before
  * emitting the O1 rtmp-out metering event, so this returns a typed result rather than swallowing everything.

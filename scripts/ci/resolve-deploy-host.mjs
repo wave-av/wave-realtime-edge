@@ -3,7 +3,7 @@
 // to, for a given target env ("production" or "canary"), by reading it straight out of
 // wrangler.toml (the ONE place guaranteed correct, because it is what wrangler actually deployed).
 //
-// wave-realtime-edge ADAPTATION of the proven wave-spoke-template script: most spokes gate every
+// wave-realtime-edge ADAPTATION of the proven script in WAVE's service template: most spokes gate every
 // env behind its own `[env.<name>]` block with a `routes` table. This repo does NOT — per the
 // ROUTES PLACEMENT LAW comment in wrangler.toml, the TOP-LEVEL `routes = [...]` key IS the
 // deployed production config (rt.wave.online, workers_dev = false). `production` therefore reads
@@ -42,7 +42,7 @@ export function resolveProductionHost(tomlSrc) {
 
 /** Pure: given the raw wrangler.toml text and an env name, return the first route hostname under
  *  `[env.<envName>]` (and its live, non-commented subsections), or null if the section/route is
- *  absent. Mirrors wave-spoke-template's resolveDeployHost for named-env sections — used here for
+ *  absent. Mirrors the service template's resolveDeployHost for named-env sections — used here for
  *  `canary`, which (by design, see header) currently has none. */
 export function resolveNamedEnvHost(tomlSrc, envName) {
 	const lines = tomlSrc.split("\n");

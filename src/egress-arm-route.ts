@@ -1,6 +1,6 @@
 /**
- * W1 HUB egress arm/teardown (epic wave-zoom#46, W1; Fable-resolved Option-1 spoke-orchestrated design). The THIN
- * HTTP surface the wave-zoom SPOKE calls to arm/teardown an external RTMP restream of an already-armed CF Live
+ * W1 HUB egress arm/teardown (W1, spoke-orchestrated design). The THIN
+ * HTTP surface the Zoom integration calls to arm/teardown an external RTMP restream of an already-armed CF Live
  * input — wrapping the existing INERT `armExternalRtmpRestream` (egress-arm.ts) and the new `deleteOutput`
  * (egress-cf-stream-live-output-client.ts). RTMP ONLY — SRT stays flag-off (O2's arm exists but is not wired here).
  *

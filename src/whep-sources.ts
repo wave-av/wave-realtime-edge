@@ -8,8 +8,8 @@
  *       `201 { uid, endpoints }` — the `uid` is the WHEP `?resource=` key, `endpoints` the RTMPS/SRT push targets.
  *   • GET  /v1/whep/sources  — list the caller org's live sources `{ sources: [{uid, room, createdAt}] }` from the
  *       reverse KV index (org-scoped; a viewer only ever sees their OWN org's sources — tenant isolation §9.6).
- *   • DELETE /v1/whep/sources/{uid} — teardown (W1 slice-1's teardown half; consumed by wave-zoom
- *       livestream-teardown). OWNERSHIP-checked against the forward KV binding: absent → idempotent 200 (already
+ *   • DELETE /v1/whep/sources/{uid} — teardown (W1 slice-1's teardown half; consumed by the Zoom
+ *       integration's livestream teardown). OWNERSHIP-checked against the forward KV binding: absent → idempotent 200 (already
  *       gone), foreign org → 403. Best-effort deletes the CF Stream Live input (fail-open on the CF call — a
  *       webhook/job retry must never 500 on this), then cleans BOTH KV keys. Returns `200 {ok:true, uid}`.
  *

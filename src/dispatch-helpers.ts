@@ -32,8 +32,8 @@ export interface Env extends EncoderEnv, ResidencySinkEnv, IngestBridgeRuntimeEn
 	// in local/dry-run contexts (falls back to "dev" in the /health response below). GET /health
 	// echoes it back so CI's post-deploy verify step (scripts/ci/resolve-deploy-host.mjs consumer
 	// in deploy.yml) can prove the LIVE worker matches the commit that was just deployed, not just
-	// that `wrangler deploy` returned success. Mirrors the proven wave-media-edge/src/index.ts +
-	// wave-spoke-template deploy.yml pattern.
+	// that `wrangler deploy` returned success. Mirrors the pattern proven in
+	// sibling WAVE services.
 	GIT_SHA?: string;
 	// F (#55) Plane-2 direct-ingest control plane — INERT behind INGEST_BRIDGE_ENABLED ([vars], default off) +
 	// per-protocol container bindings (SRT_BRIDGE/RIST_BRIDGE/RTMPS_BRIDGE/MOQ_BRIDGE, all COMMENTED until each

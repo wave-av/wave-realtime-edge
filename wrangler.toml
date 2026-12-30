@@ -734,7 +734,7 @@ class_name = "AgentSessionDO"
 # Same zero-cost shape as AGENT_SESSION above: ZoomRtmsBridgeDO is a plain SQLite-backed DO, and its
 # migration v5 (new_sqlite_classes = ["ZoomRtmsBridgeDO"]) is top-level, which named envs DO inherit.
 #
-# cw#2888 files 4c as "the DO + WAVE_ZOOM_RTMS + WAVE_RTMS_PER_PARTICIPANT, as one unit, owner: agent".
+# The internal plan files 4c as "the DO + WAVE_ZOOM_RTMS + WAVE_RTMS_PER_PARTICIPANT, as one unit, owner: agent".
 # Landing only the binding SPLITS that unit on purpose, because the unit as filed cannot be agent-owned:
 #
 #   1. WAVE_ZOOM_RTMS's own comment (line ~210) reads "Arming this flag in a live env is a Jake-named ◆
