@@ -52,6 +52,11 @@ expect 1 'private repo + credential name, reverse order' \
 # no other operational phrase, so only the credential-name alternative can fire.
 expect 1 'private repo + multi-part credential name, name first' \
   'fixture-repo-a reads EXAMPLE_API_TOKEN at startup.'
+# Regression: "bound on" once matched inside "inbound on". The window crosses
+# lines, so that match used up the repo name on an exempted line and hid the
+# credential name on the next one.
+expect 1 'an ordinary word on an exempted line does not hide the next line' \
+  $'fixture-repo-a inbound on Safari guard:allow docs\nSETTLE_SECRET is set too.'
 expect 1 'private repo + secret count' \
   'fixture-repo-a went from 74 secrets to 75 after this change.'
 expect 1 'private repo + service binding' \
@@ -119,6 +124,8 @@ expect 0 'lowercase auth_token near a private repo is prose' \
   'See fixture-repo-a; the client now reads the auth_token from a cookie.'
 expect 0 'credential NAME with no private repo nearby' \
   'The handler now reads SOME_API_TOKEN from the environment instead of a literal.'
+expect 0 'a wiring phrase inside a longer word is ordinary prose' \
+  $'Companion to fixture-repo-a#12.\n\nFixes audio inbound on Safari.'
 # The cross-line window is still a WINDOW: a bare cross-reference in one
 # paragraph and an unrelated credential name well beyond ~140 characters later
 # must stay silent, or every multi-paragraph body with both becomes a false
